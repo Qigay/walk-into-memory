@@ -1,0 +1,5 @@
+synthetic-courtyard.spz and synthetic-courtyard.json are generated
+by webxr/scripts/make_sample.py (seed 7). They contain no photograph
+and no Apple ML Sharp data. The scene is a floor, a wall, a tree, a
+bush and a person-shaped blob, licensed with the rest of this project
+(MIT). Regenerate with: python3 webxr/scripts/make_sample.py

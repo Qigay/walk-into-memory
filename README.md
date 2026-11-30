@@ -15,7 +15,10 @@
 ```
 照片 ──► Apple ML Sharp ──► 摆正地面 ──► 精简 ──► SPZ ──► visionOS App
          （不在本仓库）      └──────── pipeline/（python -m wim run）────────┘   app/
+                                                                  └► Quest 浏览器（webxr/）
 ```
+
+同一份 `.spz`（和附带 JSON）也可以在 Meta Quest 浏览器里打开，见 [Quest 3 WebXR](#quest-3-webxr中文)。
 
 | 步骤 | 做什么 | 数量 / 大小 | 代码 |
 | --- | --- | --- | --- |
@@ -44,6 +47,7 @@
 - **pipeline**：Python 3.10+，numpy、SciPy、plyfile、OpenCV、PyTorch（CPU 即可）；`--auto-mask` 还需要 torchvision。
 - **ML Sharp**：按 Apple `apple/ml-sharp` 仓库的说明安装。**模型权重仅限非商业研究用途**（见下方“许可”）。
 - **app**：Xcode 26（visionOS 26 SDK），Apple Vision Pro（模拟器没有手部追踪）。
+- **webxr**：Node.js 18+。在 Meta Quest 3 浏览器里打开；电脑上的 Chrome / Quest 浏览器都要走 HTTPS（本机 `localhost` 除外）。
 
 ### 1. 照片 → 3D 高斯（ML Sharp）
 
@@ -105,6 +109,42 @@ open app/WalkIntoMemory.xcodeproj
 
 没有 JSON 附带文件时，App 也能显示任意 `.spz/.ply/.splat/.sog`，但伸手消散、风、沉浸柔边和照片位姿会关闭。
 
+<a id="quest-3-webxr中文"></a>
+
+### 4. Quest 3 浏览器（`webxr/`）
+
+用 [Spark](https://sparkjs.dev/)（`@sparkjsdev/spark`）在 Quest 浏览器里打开同一份高斯场景：`immersive-ar` 是彩色透视的混合现实，`immersive-vr` 是全沉浸。不改 pipeline，也不改 visionOS App。
+
+```sh
+cd webxr
+npm install
+npm test
+npm run dev:https
+```
+
+电脑先看效果可以用 `npm run dev`（HTTP）。Quest 上的 WebXR 需要 HTTPS，而且头显访问不到你电脑的 `localhost`：
+
+1. 电脑和 Quest 连同一个 Wi-Fi，运行 `npm run dev:https`。
+2. 终端里会打印 Network 地址，例如 `https://192.168.1.20:5173/`。在 Quest Browser 里打开它。
+3. 证书是本机临时签发的。如果浏览器提示连接不受信任，继续访问（不同系统版本的按钮文字不一样）。
+4. 点 **进入混合现实** 或 **进入全沉浸**，并允许手部追踪。对着掌心捏是 Quest 的系统手势，会退出会话；交互时手要放在身前。
+5. 如果头显拒绝自签证书：`npm run build`，把 `webxr/dist/` 放到任意 HTTPS 静态服务器上再打开。
+
+仓库里没有照片。第一次打开会载入 `webxr/public/samples/synthetic-courtyard.spz`（一块地、一面墙、一棵树、一丛灌木、一个“人”，由 `webxr/scripts/make_sample.py` 生成，可再跑一遍）。也可以同时选中你自己的 `.spz` / `.ply` / `.splat` 和旁边的 `.json`。超过约 56 万个高斯会按固定步长抽稀，不用 visionOS 的 300 万上限。渲染按 Quest 的建议：`antialias: false`，`maxStdDev = Math.sqrt(5)`。
+
+手势和 visionOS 应用相同的顺序。做不到完全一样的地方：
+
+| 手势 | Quest 上的做法 |
+| --- | --- |
+| 走动、张望 | `local-floor`，地面在 y = 0。有 JSON 时，进入后站在原来的相机位置。 |
+| 捏一下显示 / 隐藏 | 左手立刻生效；右手等 0.45 秒，免得和双捏冲突。Spread / Magic / Unroll / Twister 在 Spark 的逐高斯修改器里。 |
+| 双手捏合移动、旋转、缩放 | 先点「编辑摆放」。锁定之后捏合只负责显示 / 隐藏。 |
+| 张开手伸进场景约 0.3 秒 | 需要附带 JSON。附近高斯变透明、缩小、往外往上飘，收手后聚回。 |
+| 握拳约 0.3 秒 | 需要附带 JSON。用里面的风区；人物盒子里的高斯不动。1.5 秒渐强，约 14 秒后自己停。没有手部追踪时用面板上的「起风」。 |
+| 右手 0.45 秒内捏两下 | 在混合现实和全沉浸之间切换。WebXR 必须结束当前会话再开一个，所以 visionOS 那种先用 1.5 秒把房间渐黑、再在同一个空间里切换，这里做不到。捏合若不被当成一次用户操作，用面板上的按钮。 |
+
+没有在 Quest 3 上实测。电脑上的 Chrome 载入了合成场景，并确认显示 / 隐藏和浮现动画。更细的说明在 [`webxr/README.md`](webxr/README.md)。
+
 **渲染器细节**
 - 导入：`.spz` `.ply` `.sog` `.splat` 都已在 Info.plist 注册，文件选择器里不会变灰。
 - 大场景：读取时超过 400 万点会边读边按视觉贡献精简，最终渲染上限 300 万点，不再报错。
@@ -119,6 +159,7 @@ open app/WalkIntoMemory.xcodeproj
 | `pipeline/` 全部（清理、人物保护、摆正地面、精简、SPZ 写入、CPU 渲染器、测试） | 由 AI 编程助手 Grok 编写 |
 | visionOS App、柔边呼吸 / 伸手消散 / 握拳起风 / 双捏沉浸的着色器和手势逻辑、1 厘米排序阈值 | 由 AI 编程助手 Grok 编写，基于 MetalSplatter 修改 |
 | 浮现动画 | 改编自 World Labs 的 **Spark**（MIT） |
+| `webxr/` Quest 浏览器客户端 | 由 AI 编程助手 Grok 编写，高斯渲染使用 **Spark**（MIT） |
 | 高斯渲染器 | Sean Cier 的 **MetalSplatter**（MIT），已内置并修改 |
 | SPZ 格式 | Niantic Labs（MIT），Swift 版由 Sean Cier 移植 |
 
@@ -145,7 +186,10 @@ The repository contains **no photos or scene data**. Use your own photo (or the 
 ```
 photo ──► Apple ML Sharp ──► level on floor ──► prune ──► SPZ ──► visionOS app
           (not included)     └──────── pipeline/ (python -m wim run) ────────┘   app/
+                                                                   └► Quest Browser (webxr/)
 ```
+
+The same `.spz` (and JSON sidecar) can also be opened in the Meta Quest Browser. See [Quest 3 WebXR](#quest-3-webxr).
 
 | Step | What it does | Count / size | Code |
 | --- | --- | --- | --- |
@@ -174,6 +218,7 @@ The splats are re-sorted only after the head moves more than 1 cm.
 - **pipeline**: Python 3.10+, numpy, SciPy, plyfile, OpenCV, PyTorch (CPU is enough); torchvision for `--auto-mask`.
 - **ML Sharp**: install from Apple's `apple/ml-sharp` repository. **The model weights are for non-commercial research only** (see License).
 - **app**: Xcode 26 with the visionOS 26 SDK and an Apple Vision Pro (hand tracking does not work in the simulator).
+- **webxr**: Node.js 18+. Open it in the Meta Quest 3 Browser. Both desktop Chrome and the Quest Browser need HTTPS (except `localhost` on the same machine).
 
 ### 1. Photo → Gaussians (ML Sharp)
 
@@ -244,6 +289,42 @@ open app/WalkIntoMemory.xcodeproj
 
 Without a sidecar the app still renders any `.spz/.ply/.splat/.sog`, but reach dissolve, wind, immersion edges and photo placement are off.
 
+<a id="quest-3-webxr"></a>
+
+### 4. Quest 3 Browser (`webxr/`)
+
+A [Spark](https://sparkjs.dev/) (`@sparkjsdev/spark`) client opens the same Gaussian scenes in the Quest Browser: `immersive-ar` is color passthrough (mixed reality), `immersive-vr` is full immersion. The pipeline and the visionOS app are unchanged.
+
+```sh
+cd webxr
+npm install
+npm test
+npm run dev:https
+```
+
+`npm run dev` (HTTP) is enough for a desktop preview. WebXR on a Quest needs HTTPS, and the headset cannot open your computer's `localhost`:
+
+1. Put the computer and the Quest on the same Wi-Fi and run `npm run dev:https`.
+2. The terminal prints a Network URL such as `https://192.168.1.20:5173/`. Open that in the Quest Browser.
+3. The certificate is generated on the machine for this session. If the browser warns that the connection is not trusted, continue anyway (the button label depends on the OS version).
+4. Tap **Enter mixed reality** or **Enter full immersion** and allow hand tracking. A pinch while looking at your palm is the Quest system gesture and leaves the session; keep the hand in front of you.
+5. If the headset refuses the self-signed certificate, run `npm run build` and host `webxr/dist/` on any HTTPS static server.
+
+This repository has no photos. The first load is `webxr/public/samples/synthetic-courtyard.spz` (a floor, a wall, a tree, a bush and a "person", written by `webxr/scripts/make_sample.py`; run it again to regenerate). You can also select your own `.spz` / `.ply` / `.splat` together with its `.json`. Files above about 560,000 Gaussians are thinned with a uniform stride. This client does not use the visionOS 3M cap. Rendering follows the Quest guidance: `antialias: false`, `maxStdDev = Math.sqrt(5)`.
+
+Gestures follow the visionOS app, in the same order. Where WebXR cannot match it:
+
+| Gesture | What the Quest client does |
+| --- | --- |
+| Walk and look | `local-floor`, so the floor is y = 0. With a sidecar, entering XR stands you at the original camera position. |
+| Pinch once to show / hide | Left hand acts immediately. The right hand waits 0.45 s so it is not also a double pinch. Spread, Magic, Unroll and Twister run in a Spark per-splat modifier. |
+| Pinch with both hands to move, rotate and scale | Turn on **Edit placement** first. After you lock it, a pinch only shows or hides the scene. |
+| Open hand in the scene for ~0.3 s | Needs a sidecar. Nearby splats fade, shrink and drift out and up, then gather back. |
+| Fist for ~0.3 s | Needs a sidecar. Uses its wind areas; splats inside the person box stay still. Ramps up over 1.5 s and stops after about 14 s. The **Start wind** button is the fallback when hands are not tracked. |
+| Right hand, two pinches within 0.45 s | Switches mixed reality and full immersion. WebXR has to end the session and start another, so the visionOS 1.5 s fade of the room inside one space is not possible. If the pinch is not accepted as a user gesture, use the buttons. |
+
+No Quest 3 was used to test this client. Desktop Chrome loaded the synthetic scene and the show/hide reveal. More detail is in [`webxr/README.md`](webxr/README.md).
+
 **Renderer notes**
 - Import: `.spz`, `.ply`, `.sog` and `.splat` are all declared in Info.plist, so none are greyed out in the file picker.
 - Large scenes: files above 4M Gaussians are trimmed by visual contribution while reading; the render cap is 3M. No more load errors.
@@ -258,6 +339,7 @@ Without a sidecar the app still renders any `.spz/.ply/.splat/.sog`, but reach d
 | all of `pipeline/` (cleaning, person protection, floor levelling, pruning, SPZ writer, CPU rasterizer, tests) | written by the AI coding assistant Grok |
 | visionOS app; shaders and gesture logic for breathing edges, reach dissolve, fist wind and double-pinch immersion; 1 cm re-sort threshold | written by the AI coding assistant Grok, on top of a modified MetalSplatter |
 | Reveal animation | adapted from **Spark** by World Labs (MIT) |
+| `webxr/` Quest Browser client | written by the AI coding assistant Grok; Gaussian rendering by **Spark** (MIT) |
 | Gaussian renderer | **MetalSplatter** by Sean Cier (MIT), vendored and modified |
 | SPZ format | Niantic Labs (MIT); Swift port by Sean Cier |
 

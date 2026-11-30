@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#10141a" />
+  <title>Walk Into Memory · Quest</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="hud">
+    <header>
+      <div>
+        <h1 id="title">Walk Into Memory</h1>
+        <p id="subtitle" class="muted">Quest 3 · Spark</p>
+      </div>
+      <button id="lang" type="button">中文</button>
+    </header>
+    <p id="status">Loading the synthetic courtyard…</p>
+    <p id="gesture" class="muted"></p>
+    <div class="row">
+      <button id="enter-ar" type="button">Enter mixed reality</button>
+      <button id="enter-vr" type="button">Enter full immersion</button>
+      <button id="exit-xr" type="button" hidden>Exit</button>
+    </div>
+    <div class="row">
+      <button id="toggle-scene" type="button">Hide scene</button>
+      <button id="toggle-edit" type="button">Edit placement</button>
+      <button id="toggle-wind" type="button">Start wind</button>
+    </div>
+    <label class="file">
+      <span id="file-label">Open .spz / .ply / .splat</span>
+      <input id="file" type="file" accept=".spz,.ply,.splat,.sog,.json,application/json" multiple />
+    </label>
+    <div class="sliders">
+      <label><span id="style-label">Reveal</span>
+        <select id="style">
+          <option value="1">Spread</option>
+          <option value="2">Magic</option>
+          <option value="3">Unroll</option>
+          <option value="4">Twister</option>
+        </select>
+      </label>
+      <label><span id="duration-label">Seconds</span>
+        <input id="duration" type="range" min="1.5" max="4" step="0.1" value="3" />
+      </label>
+      <label><span id="scale-label">Scale</span>
+        <input id="scale" type="range" min="0.1" max="4" step="0.01" value="1" />
+      </label>
+    </div>
+    <details>
+      <summary id="help-summary">Gestures and how to open this on Quest</summary>
+      <div id="help"></div>
+    </details>
+    <p id="credit" class="muted"></p>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
