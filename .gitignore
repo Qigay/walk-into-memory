@@ -15,4 +15,23 @@ venv/
 *.splat
 *.sog
 !app/Vendor/MetalSplatter/**/TestData/*
+# synthetic Quest sample (no photographs); see unity/WalkIntoMemoryQuest/Tools/make_sample_scene.py
+!unity/WalkIntoMemoryQuest/Assets/StreamingAssets/Scenes/*.spz
+!unity/WalkIntoMemoryQuest/Assets/StreamingAssets/Scenes/*.ply
 out/
+
+# Unity Quest client
+unity/WalkIntoMemoryQuest/[Ll]ibrary/
+unity/WalkIntoMemoryQuest/[Tt]emp/
+unity/WalkIntoMemoryQuest/[Oo]bj/
+unity/WalkIntoMemoryQuest/[Bb]uild/
+unity/WalkIntoMemoryQuest/[Bb]uilds/
+unity/WalkIntoMemoryQuest/[Ll]ogs/
+unity/WalkIntoMemoryQuest/[Uu]ser[Ss]ettings/
+unity/WalkIntoMemoryQuest/[Mm]emoryCaptures/
+unity/WalkIntoMemoryQuest/.vs/
+unity/WalkIntoMemoryQuest/.gradle/
+unity/WalkIntoMemoryQuest/*.csproj
+unity/WalkIntoMemoryQuest/*.sln
+*.apk
+*.aab

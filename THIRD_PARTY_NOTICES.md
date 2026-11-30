@@ -17,6 +17,17 @@ the same open format. Full licence: `app/WalkIntoMemory/SceneAssets/SPZ-LICENSE.
 ## ZIPFoundation — MIT, © Thomas Zoechling
 Swift package dependency of SplatIO (used to read SOG archives).
 
+## SplatXR — MIT, © Princeton Situated Interactions Lab
+The Quest client (`unity/WalkIntoMemoryQuest/`) depends on SplatXR
+(`com.psilab.splatxr`, commit `59d7bca2c6797bbc63293f22d97268c7514b262e`)
+for its Quest 3 Gaussian projection. The package is fetched by Unity Package
+Manager and is not vendored. `WalkIntoMemorySplat.shader` adapts SplatXR's
+`SplatXR/SplatShader`. Licence: https://github.com/splatxr/splatxr/blob/main/LICENSE
+
+## GaussianSplats3D — MIT, © 2023 Mark Kellogg
+SplatXR's splat shader (and therefore the Quest shader's projection) is
+adapted from https://github.com/mkkellogg/GaussianSplats3D.
+
 ## Python packages used by the pipeline
 numpy, SciPy, plyfile, OpenCV, PyTorch (and optionally torchvision) are
 installed by the user from their own distributions under their own licences;

@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Write a small synthetic Quest sample (floor, wall, bush, person).
+
+No photographs and no ML Sharp weights. Positions are in the pipeline's
+y-down / z-forward camera frame. SPZ bytes come from pipeline/wim/spz.py so
+they match what `python -m wim run` produces.
+"""
+import json
+import struct
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "pipeline"))
+from wim.spz import read, write  # noqa: E402
+
+C0 = 0.28209479177387814
+OUT = ROOT / "unity" / "WalkIntoMemoryQuest" / "Assets" / "StreamingAssets" / "Scenes"
+W, H, F = 640, 480, 520.0
+AX, BX = 2 * F / W, 0.0
+AY, BY = 2 * F / H, 0.0
+CAM_H = 1.55
+
+
+def main():
+    rng = np.random.default_rng(7)
+    parts = []
+
+    def add(xyz, rgb, size, opacity=0.85):
+        parts.append((np.asarray(xyz, np.float64), np.broadcast_to(np.asarray(rgb, np.float64), np.asarray(xyz).shape).copy(), float(size), float(opacity)))
+
+    n = 2200
+    x, z = rng.uniform(-2.2, 2.2, n), rng.uniform(0.7, 4.2, n)
+    add(np.column_stack([x, np.full(n, CAM_H), z]), [0.45, 0.38, 0.28], 0.045)
+    n = 1600
+    add(np.column_stack([rng.uniform(-2.4, 2.4, n), rng.uniform(-0.15, CAM_H, n), np.full(n, 4.4)]),
+        [0.55, 0.62, 0.72], 0.06)
+    n = 900
+    c = rng.normal(0, 1, (n, 3))
+    c /= np.linalg.norm(c, axis=1, keepdims=True)
+    bush = c * rng.uniform(0, 0.45, (n, 1)) * [1.1, 0.85, 0.9] + [-0.95, 1.05, 2.7]
+    add(bush, [0.18, 0.55, 0.16], 0.035, 0.9)
+    n = 700
+    body = rng.normal(0, 1, (n, 3)) * [0.16, 0.42, 0.1] + [0.35, 0.85, 2.35]
+    head = rng.normal(0, 1, (n // 4, 3)) * [0.08, 0.1, 0.08] + [0.35, 0.22, 2.35]
+    person = np.vstack([body, head])
+    add(person, [0.72, 0.34, 0.28], 0.022, 0.95)
+    n = 350  # just outside the photo, so the soft edge has something to fade
+    add(np.column_stack([rng.uniform(-3.4, -2.3, n), rng.uniform(0.2, 1.4, n), rng.uniform(1.5, 3.5, n)]),
+        [0.25, 0.25, 0.28], 0.04, 0.5)
+
+    xyz = np.vstack([p[0] for p in parts])
+    rgb = np.clip(np.vstack([p[1] for p in parts]) + rng.normal(0, 0.015, (len(xyz), 3)), 0, 1)
+    count = len(xyz)
+    opacity = np.concatenate([np.full(len(p[0]), p[3]) for p in parts])
+    size = np.concatenate([np.full(len(p[0]), p[2]) for p in parts]) * rng.uniform(0.85, 1.15, count)
+    logit = np.log(np.clip(opacity, 1e-4, 1 - 1e-4) / (1 - np.clip(opacity, 1e-4, 1 - 1e-4)))
+    dc = (rgb - 0.5) / C0
+    log_scale = np.log(np.maximum(size, 1e-4))
+    names = ["x", "y", "z", "f_dc_0", "f_dc_1", "f_dc_2", "opacity",
+             "scale_0", "scale_1", "scale_2", "rot_0", "rot_1", "rot_2", "rot_3"]
+    columns = np.zeros(count, dtype=[(name, "<f4") for name in names])
+    columns["x"], columns["y"], columns["z"] = xyz[:, 0], xyz[:, 1], xyz[:, 2]
+    columns["opacity"] = logit
+    columns["f_dc_0"], columns["f_dc_1"], columns["f_dc_2"] = dc[:, 0], dc[:, 1], dc[:, 2]
+    columns["scale_0"] = columns["scale_1"] = columns["scale_2"] = log_scale
+    columns["rot_0"] = 1
+    OUT.mkdir(parents=True, exist_ok=True)
+    write(OUT / "sample.spz", columns)
+    decoded = read(OUT / "sample.spz")
+    if decoded["count"] != count or not decoded["size_ok"]:
+        raise SystemExit(f"SPZ round-trip failed: {decoded['count']} size_ok={decoded['size_ok']}")
+    if abs(float(np.median(decoded["xyz"][:2200, 1])) - CAM_H) > 0.02:
+        raise SystemExit("floor height did not survive SPZ")
+
+    names = ["x", "y", "z", "f_dc_0", "f_dc_1", "f_dc_2", "opacity",
+             "scale_0", "scale_1", "scale_2", "rot_0", "rot_1", "rot_2", "rot_3"]
+    header = ["ply", "format binary_little_endian 1.0",
+              "comment synthetic Walk Into Memory sample; no photographs",
+              f"element vertex {count}"]
+    header += [f"property float {name}" for name in names]
+    header += ["end_header", ""]
+    blob = bytearray(("\n".join(header)).encode("ascii"))
+    for i in range(count):
+        blob += struct.pack("<14f", *[float(columns[name][i]) for name in names])
+    (OUT / "sample.ply").write_bytes(blob)
+
+    px = AX * person[:, 0] / person[:, 2] + BX
+    py = AY * person[:, 1] / person[:, 2] + BY
+    box = [round(float(px.min() - 0.04), 4), round(float(px.max() + 0.04), 4),
+           round(float(py.min() - 0.04), 4), round(float(py.max() + 0.04), 4)]
+    edge = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, round(AX, 6), BX, round(AY, 6), BY, *box, 1.02, 0, 0, 0]
+    if len(edge) != 24:
+        raise SystemExit(f"edge frame length {len(edge)}")
+    side = {
+        "format": "walk-into-memory.scene",
+        "version": 1,
+        "cameraHeight": CAM_H,
+        "imageSize": [W, H],
+        "edgeFrame": edge,
+        "wind": {"ground": CAM_H, "up": -1.0, "stillBox": box, "stillDepth": round(float(person[:, 2].max() + 0.35), 3)},
+    }
+    (OUT / "sample.json").write_text(json.dumps(side, indent=1) + "\n")
+    (OUT / "README.txt").write_text(
+        "Synthetic sample for the Quest client. Generated by Tools/make_sample_scene.py.\n"
+        "A flat floor, a wall, a green bush and a blocky person. No photograph, no person,\n"
+        "and no Apple ML Sharp weights. sample.spz / sample.ply / sample.json are MIT, like the project.\n"
+        f"{count} Gaussians, camera height {CAM_H} m, pipeline y-down frame.\n"
+    )
+    print(f"wrote {count} gaussians to {OUT}")
+
+
+if __name__ == "__main__":
+    main()
