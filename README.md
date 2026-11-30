@@ -111,6 +111,28 @@ open app/WalkIntoMemory.xcodeproj
 - 入场（Spread）：按视线深度的分位数由近及远浮现，前景再密也不会一下涌出；每个点只从 12% 长到原尺寸、绝不变大，先淡入再轻轻飘回原位。默认 3 秒，可在 1.5–4 秒之间调。
 - 浮现完成后场景保持不变，走动时不会消失或被裁切；只有带 JSON 的照片场景在伸手时才会消散。
 
+### 4. Meta Quest 3 / 3S（`unity/WalkIntoMemoryQuest/`）
+
+Unity **6000.5.9f1**（`b57deb96f08d`）的 OpenXR 客户端，和上面的 visionOS App 并列，不改 `pipeline/` 或 `app/`。Android / ARM64 / IL2CPP / Vulkan / Single Pass Instanced（OpenXR Multiview）。透视混合现实，右手 0.45 秒内捏两下切到全沉浸。
+
+渲染用 [SplatXR](https://github.com/splatxr/splatxr)（MIT，提交 `59d7bca`，文档写明 Quest 3 fully supported，CPU 排序）。不用 UnityGaussianSplatting（Quest 上 GPU 排序会把点打乱）也不用仍标成 experimental 的 SplatBridge。SplatXR 自带组件只吃编辑器 CSV，所以运行时按它的网格布局自己读本仓库的 `.spz` / `.ply` 和 JSON。点数上限 **560,000**（流水线默认，不是 Vision Pro 的 300 万）；默认为了帧率只画 200,000。
+
+需要的包：`com.meta.xr.sdk.core` 205.0.0、`com.unity.xr.openxr` 1.18.0、`com.unity.xr.meta-openxr` 2.4.0、`com.unity.xr.hands` 1.8.1、URP 17.5.0、Input System 1.20.0，以及上面的 SplatXR git 包。工程栈对齐 [matrix-room-quest](https://github.com/xibihe/matrix-room-quest)，没有用它的渲染代码。
+
+```sh
+# Unity Hub 安装 6000.5.9f1 + Android Build Support / SDK / NDK / OpenJDK
+# 打开 unity/WalkIntoMemoryQuest （不是仓库根目录），等包导入
+# 菜单 Walk Into Memory → Configure Quest 3 Android
+# 打开 Assets/WalkIntoMemory/Scenes/WalkIntoMemoryQuest.unity 后 Build
+adb devices
+adb install -r WalkIntoMemoryQuest.apk
+adb push garden.spz garden.json /sdcard/Android/data/com.example.WalkIntoMemoryQuest/files/Scenes/
+```
+
+头显要先在 Meta Quest 手机应用里打开开发者模式，USB 调试在头显里点允许。包名 `com.example.WalkIntoMemoryQuest`，发布前改成你自己的。自带合成示例（地面、墙、灌木、方块人，无照片）。手势与 visionOS 相同：走动、单捏浮现、双捏切换透视/沉浸、双手移动旋转缩放、伸手消散、握拳起风。完整步骤、按键和限制见 [unity/WalkIntoMemoryQuest/README.md](unity/WalkIntoMemoryQuest/README.md)。
+
+**这个环境没有 Unity 和 Android SDK，没有打出 APK，也没有在头显上运行过。**
+
 ### 谁做了什么
 
 | 部分 | 来源 |
@@ -121,6 +143,7 @@ open app/WalkIntoMemory.xcodeproj
 | 浮现动画 | 改编自 World Labs 的 **Spark**（MIT） |
 | 高斯渲染器 | Sean Cier 的 **MetalSplatter**（MIT），已内置并修改 |
 | SPZ 格式 | Niantic Labs（MIT），Swift 版由 Sean Cier 移植 |
+| Quest 3 客户端（`unity/WalkIntoMemoryQuest/`） | 本仓库新增。投影改编自 **SplatXR**（Princeton PSI Lab，MIT；上游 GaussianSplats3D，Mark Kellogg，MIT）。手势和浮现沿用上面的 visionOS / Spark 行为 |
 
 维护者：[@xibihe](https://github.com/xibihe)
 
@@ -250,6 +273,28 @@ Without a sidecar the app still renders any `.spz/.ply/.splat/.sog`, but reach d
 - Intro (Spread): Gaussians appear front to back by view-depth quantile, so a dense foreground never floods in at once. Each one grows from 12% to its original size (never larger), fades in first and drifts a few centimetres into place. 3 s by default, adjustable 1.5–4 s.
 - Once revealed the scene stays constant while you walk (no distance culling); only sidecar photo scenes dissolve, and only when you reach into them.
 
+### 4. Meta Quest 3 / 3S (`unity/WalkIntoMemoryQuest/`)
+
+An OpenXR client on Unity **6000.5.9f1** (`b57deb96f08d`), beside the visionOS app. It does not change `pipeline/` or `app/`. Android / ARM64 / IL2CPP / Vulkan / Single Pass Instanced (OpenXR Multiview). Passthrough mixed reality, and a right-hand double pinch within 0.45 s switches to full immersion.
+
+Rendering goes through [SplatXR](https://github.com/splatxr/splatxr) (MIT, commit `59d7bca`, documented as Quest 3 fully supported, CPU sort). UnityGaussianSplatting is not used: its GPU sort corrupts splats on Quest. SplatBridge is not used: its author still marks Quest 3 standalone experimental. SplatXR's own component only accepts an editor CSV, so the player reads this repo's `.spz` / `.ply` and JSON into SplatXR's mesh layout. The cap is **560,000** Gaussians (the pipeline default, not the Vision Pro 3M cap). The default draw budget is 200,000 so the frame rate stays usable.
+
+Packages: `com.meta.xr.sdk.core` 205.0.0, `com.unity.xr.openxr` 1.18.0, `com.unity.xr.meta-openxr` 2.4.0, `com.unity.xr.hands` 1.8.1, URP 17.5.0, Input System 1.20.0, and the SplatXR git package above. The Quest project stack matches [matrix-room-quest](https://github.com/xibihe/matrix-room-quest); none of that repo's rendering code is used.
+
+```sh
+# Install Unity 6000.5.9f1 with Android Build Support, SDK, NDK and OpenJDK
+# Open unity/WalkIntoMemoryQuest (not the repo root) and let packages import
+# Menu: Walk Into Memory → Configure Quest 3 Android
+# Open Assets/WalkIntoMemory/Scenes/WalkIntoMemoryQuest.unity, then Build
+adb devices
+adb install -r WalkIntoMemoryQuest.apk
+adb push garden.spz garden.json /sdcard/Android/data/com.example.WalkIntoMemoryQuest/files/Scenes/
+```
+
+Enable Developer Mode in the Meta Quest phone app and accept the USB prompt in the headset. The application id is `com.example.WalkIntoMemoryQuest`; change it before publishing. A synthetic sample is included (floor, wall, bush, blocky person; no photo). Gestures match visionOS: walk, pinch to reveal, double pinch for passthrough/immersion, two-hand move/rotate/scale, reach dissolve, fist wind. Full steps, bindings and limits: [unity/WalkIntoMemoryQuest/README.md](unity/WalkIntoMemoryQuest/README.md).
+
+**This environment has no Unity Editor and no Android SDK. No APK was built, and the client was not run on a headset.**
+
 ### Who made what
 
 | Part | Source |
@@ -260,6 +305,7 @@ Without a sidecar the app still renders any `.spz/.ply/.splat/.sog`, but reach d
 | Reveal animation | adapted from **Spark** by World Labs (MIT) |
 | Gaussian renderer | **MetalSplatter** by Sean Cier (MIT), vendored and modified |
 | SPZ format | Niantic Labs (MIT); Swift port by Sean Cier |
+| Quest 3 client (`unity/WalkIntoMemoryQuest/`) | added in this fork. Projection adapted from **SplatXR** (Princeton PSI Lab, MIT; upstream GaussianSplats3D by Mark Kellogg, MIT). Gestures and reveal follow the visionOS / Spark behaviour above |
 
 Maintainer: [@xibihe](https://github.com/xibihe)
 
