@@ -115,11 +115,11 @@ open app/WalkIntoMemory.xcodeproj
 
 用 [Spark](https://sparkjs.dev/)（`@sparkjsdev/spark`）在 Quest 浏览器里打开同一份高斯场景：`immersive-ar` 是彩色透视的混合现实，`immersive-vr` 是全沉浸。不改 pipeline，也不改 visionOS App。
 
-不用在电脑上跑开发服务器。Quest Browser 打开：
+不用在电脑上跑开发服务器。仓库的 Pages 打开之后，Quest Browser 的地址是：
 
 **https://qigay.github.io/walk-into-memory/**
 
-地址要带 `/walk-into-memory/`。这是 GitHub Pages 上的正式构建（HTTPS）。第一次打开会载入合成庭院，然后点「进入混合现实」或「进入全沉浸」。
+地址要带 `/walk-into-memory/`。这是 GitHub Pages 上的正式构建（HTTPS）。第一次打开会载入合成庭院，然后点「进入混合现实」或「进入全沉浸」。Pages 目前还没在仓库设置里打开（见 `webxr/README.md`）。在那之前这个地址会是 404。
 
 要在本地改代码再看，用：
 
@@ -303,11 +303,11 @@ Without a sidecar the app still renders any `.spz/.ply/.splat/.sog`, but reach d
 
 A [Spark](https://sparkjs.dev/) (`@sparkjsdev/spark`) client opens the same Gaussian scenes in the Quest Browser: `immersive-ar` is color passthrough (mixed reality), `immersive-vr` is full immersion. The pipeline and the visionOS app are unchanged.
 
-No local server is required. In the Quest Browser open:
+No local server is required once GitHub Pages is on. In the Quest Browser open:
 
 **https://qigay.github.io/walk-into-memory/**
 
-Keep the `/walk-into-memory/` path. That is the GitHub Pages production build over HTTPS. The first visit loads the synthetic courtyard; then tap **Enter mixed reality** or **Enter full immersion**.
+Keep the `/walk-into-memory/` path. That is the GitHub Pages production build over HTTPS. The first visit loads the synthetic courtyard; then tap **Enter mixed reality** or **Enter full immersion**. Pages is not enabled in the repository settings yet (see `webxr/README.md`), so this address 404s until that switch is on.
 
 To change the client locally:
 
