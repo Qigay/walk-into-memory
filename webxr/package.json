@@ -1,0 +1,25 @@
+{
+  "name": "walk-into-memory-webxr",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Quest 3 WebXR client for Walk Into Memory Gaussian splat scenes.",
+  "scripts": {
+    "dev": "vite --host",
+    "dev:https": "HTTPS=1 vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "preview:https": "HTTPS=1 vite preview --host",
+    "sample": "python3 scripts/make_sample.py",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@sparkjsdev/spark": "2.4.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-basic-ssl": "^2.1.0",
+    "vite": "^6.4.1"
+  },
+  "license": "MIT"
+}

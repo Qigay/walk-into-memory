@@ -15,4 +15,6 @@ venv/
 *.splat
 *.sog
 !app/Vendor/MetalSplatter/**/TestData/*
+# The Quest client ships one synthetic courtyard, generated with no photo.
+!webxr/public/samples/*.spz
 out/

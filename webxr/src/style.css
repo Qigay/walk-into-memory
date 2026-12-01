@@ -1,0 +1,127 @@
+:root {
+  color-scheme: dark;
+  font-family: "Iowan Old Style", Palatino, "Palatino Linotype", "Songti SC", serif;
+  background: #10141a;
+  color: #f4efe4;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+#view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: transparent;
+}
+
+#hud {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  width: min(28rem, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding: 14px 14px 12px;
+  border-radius: 16px;
+  background: rgba(12, 14, 18, 0.82);
+  border: 1px solid rgba(244, 239, 228, 0.18);
+  backdrop-filter: blur(8px);
+  z-index: 2;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+p { margin: 0.35rem 0; }
+
+.muted { color: #c9c0b0; font-size: 0.92rem; }
+
+button, select, input[type="url"] {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 1px solid rgba(244, 239, 228, 0.35);
+  background: rgba(244, 239, 228, 0.08);
+  border-radius: 999px;
+  padding: 0.55rem 0.85rem;
+  min-height: 48px;
+}
+
+button { cursor: pointer; }
+
+button:disabled { opacity: 0.45; }
+
+.row, .sliders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.sliders label, .url-form label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The native file control stays out of the layout. Quest Browser's small
+   in-label picker is easy to miss and its accept filter hides .spz. */
+#file, #sidecar-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.url-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+
+.url-form label {
+  align-items: stretch;
+  flex-direction: column;
+  font-size: 0.92rem;
+}
+
+.url-form input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.45rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid rgba(244, 239, 228, 0.35);
+  background: rgba(0, 0, 0, 0.35);
+}
+
+input[type="range"] { width: 8rem; }
+
+details { margin-top: 8px; }
+
+summary { cursor: pointer; }
+
+#help { font-size: 0.92rem; line-height: 1.45; }
+
+#help ol { padding-left: 1.2rem; }

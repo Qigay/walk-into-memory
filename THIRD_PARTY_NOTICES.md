@@ -10,6 +10,14 @@ The reveal styles (Spread, Magic, Unroll, Twister) and the value noise in
 `SplatProcessing.metal` are adapted from Spark's splat reveal effects.
 Full licence: `app/WalkIntoMemory/SceneAssets/SparkRevealReference-LICENSE.txt`.
 
+The Quest Browser client in `webxr/` renders with the npm package
+`@sparkjsdev/spark` (https://sparkjs.dev/). It is not vendored; `npm install`
+inside `webxr/` fetches it. Licence: https://github.com/sparkjsdev/spark/blob/main/LICENSE
+
+## three.js — MIT
+`webxr/` depends on `three` (https://threejs.org/). It is not vendored.
+Install it with `npm install` inside `webxr/`.
+
 ## SPZ — MIT, © 2024 Niantic Labs (Swift port by Sean Cier)
 Used through the `spz-swift` Swift package. The pipeline's `wim/spz.py` writes
 the same open format. Full licence: `app/WalkIntoMemory/SceneAssets/SPZ-LICENSE.txt`.

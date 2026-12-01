@@ -1,0 +1,43 @@
+name: Deploy Quest WebXR
+
+on:
+  push:
+    branches: [main, cursor/quest-webxr-client-9e87]
+    paths:
+      - webxr/**
+      - .github/workflows/webxr-pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: webxr-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: webxr/package-lock.json
+      - name: Build
+        working-directory: webxr
+        env:
+          VITE_BASE: /walk-into-memory/
+        run: npm ci && npm run build
+      - name: Publish to gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd webxr/dist
+          git init -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish Quest WebXR"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages
