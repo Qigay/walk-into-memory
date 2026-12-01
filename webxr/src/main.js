@@ -49,7 +49,16 @@ const COPY = {
     lock: "Lock placement",
     windOn: "Stop wind",
     windOff: "Start wind",
-    file: "Open .spz / .ply / .splat",
+    file: "Choose scene file",
+    jsonFile: "Choose sidecar JSON",
+    pickedEmpty: "No file chosen yet. You can also drop files onto the page.",
+    pickedScene: (name) => `Scene: ${name}`,
+    pickedJson: (name) => `Sidecar: ${name}`,
+    sceneUrl: "Scene URL",
+    sidecarUrl: "JSON URL (optional)",
+    loadUrl: "Open from URL",
+    urlFailed: "Could not fetch that URL. The host must allow this page to download it (CORS).",
+    styles: ["Spread", "Magic", "Unroll", "Twister"],
     style: "Reveal",
     seconds: "Seconds",
     scale: "Scale",
@@ -64,6 +73,7 @@ const COPY = {
         <li>Hold a fist about 0.3 s to start the wind. Greener, higher splats move more. The person box in the sidecar stays still. The wind eases off after about 14 s.</li>
         <li>Pinch twice with the right hand within 0.45 s to switch mixed reality and full immersion.</li>
       </ol>
+      <p>To open your own scene, use Choose scene file (every file is listed, so .spz is not filtered out), then Choose sidecar JSON if you have one. You can also drop files on the page. If the Quest file window does not open, host the files on HTTPS that allows this page to download them and use Open from URL.</p>
       <p>Quest Browser needs HTTPS. From <code>webxr/</code> run <code>npm run dev:https</code>, then open the Network URL on the headset and continue past the certificate warning. Same Wi-Fi as the computer. If the headset refuses the certificate, run <code>npm run build</code> and host <code>dist/</code> on any HTTPS server.</p>
       <p>A double pinch has to ask the browser for a new session immediately, so the visionOS 1.5 s room fade cannot finish first. A black clear starts as the sessions change, and the soft edge keeps animating afterwards. If the pinch is not accepted as a user gesture, use the buttons above. Controllers can pinch and two-hand grab. Fist wind and reach dissolve need tracked hands. This page was not tested on a Quest 3.</p>
     `,
@@ -94,7 +104,16 @@ const COPY = {
     lock: "锁定摆放",
     windOn: "停风",
     windOff: "起风",
-    file: "打开 .spz / .ply / .splat",
+    file: "选择场景文件",
+    jsonFile: "选择附带 JSON",
+    pickedEmpty: "还没有选择文件。也可以把文件拖到页面上。",
+    pickedScene: (name) => `场景：${name}`,
+    pickedJson: (name) => `附带 JSON：${name}`,
+    sceneUrl: "场景网址",
+    sidecarUrl: "JSON 网址（可选）",
+    loadUrl: "从网址打开",
+    urlFailed: "这个网址打不开。服务器必须允许本页下载（CORS）。",
+    styles: ["散开", "魔法", "展开", "旋风"],
     style: "浮现",
     seconds: "秒",
     scale: "缩放",
@@ -109,6 +128,7 @@ const COPY = {
         <li>握拳约 0.3 秒起风。越高、越绿的部分摆得越多。JSON 里的人物区域不动。大约 14 秒后自己停。</li>
         <li>右手 0.45 秒内捏两下，在混合现实和全沉浸之间切换。</li>
       </ol>
+      <p>换自己的场景：点「选择场景文件」（会列出全部文件，不按扩展名过滤，所以 .spz 不会被藏起来），有 JSON 再点「选择附带 JSON」。也可以把文件拖进来。Quest 浏览器的系统文件窗口有时打不开，这时把场景和 JSON 放到一个允许跨域下载的 HTTPS 地址，填进下面的网址再点「从网址打开」。</p>
       <p>Quest 浏览器需要 HTTPS。在 <code>webxr/</code> 里运行 <code>npm run dev:https</code>，用头显打开终端里的 Network 地址，并继续通过证书警告。电脑和头显要在同一个 Wi-Fi。如果头显拒绝自签证书，运行 <code>npm run build</code>，把 <code>dist/</code> 放到任意 HTTPS 静态服务器。</p>
       <p>双捏必须立刻向浏览器申请新的会话，所以 visionOS 那种先花 1.5 秒把房间渐黑再切换，在这里做不到。切换时清屏会变黑，柔边会在新会话里继续变化。如果捏合没有被当成用户操作，就用上面的按钮。手柄可以捏合和双手抓取。握拳起风和伸手消散需要手部追踪。这次没有在 Quest 3 上实测。</p>
     `,
@@ -164,7 +184,8 @@ const modifier = createMemoryModifier(uniforms);
 const state = createGestureState();
 state.transitionDuration = CFG.defaultRevealDuration;
 
-let lang = localStorage.getItem("wim-lang") === "zh" ? "zh" : "en";
+const savedLang = localStorage.getItem("wim-ui-lang");
+let lang = savedLang === "en" || savedLang === "zh" ? savedLang : "zh";
 let sidecar = null;
 let mesh = null;
 let samples = [];
@@ -220,21 +241,28 @@ function renderLoadStatus() {
 
 function applyLanguage() {
   const copy = text();
-  document.documentElement.lang = lang === "zh" ? "zh" : "en";
+  document.documentElement.lang = lang === "zh" ? "zh-Hans" : "en";
+  document.title = lang === "zh" ? "走进回忆 · Quest" : "Walk Into Memory · Quest";
   $("title").textContent = copy.title;
   $("subtitle").textContent = copy.subtitle;
   $("lang").textContent = copy.lang;
   $("enter-ar").textContent = copy.enterAr;
   $("enter-vr").textContent = copy.enterVr;
   $("exit-xr").textContent = copy.exit;
-  $("file-label").textContent = copy.file;
+  $("pick-scene").textContent = copy.file;
+  $("pick-json").textContent = copy.jsonFile;
+  $("scene-url-caption").textContent = copy.sceneUrl;
+  $("sidecar-url-caption").textContent = copy.sidecarUrl;
+  $("load-url").textContent = copy.loadUrl;
+  for (const option of $("style").options) option.textContent = copy.styles[Number(option.value) - 1];
+  if (!$("picked").dataset.custom) $("picked").textContent = copy.pickedEmpty;
   $("style-label").textContent = copy.style;
   $("duration-label").textContent = copy.seconds;
   $("scale-label").textContent = copy.scale;
   $("help-summary").textContent = copy.helpSummary;
   $("help").innerHTML = copy.help;
   $("credit").textContent = copy.credit;
-  localStorage.setItem("wim-lang", lang);
+  localStorage.setItem("wim-ui-lang", lang);
 }
 
 function activeCamera() {
@@ -470,22 +498,75 @@ async function loadDefault() {
   });
 }
 
+const SPLAT_NAME = /\.(spz|ply|splat|sog)$/i;
+
+function fileNameOf(url) {
+  try {
+    const path = new URL(url, location.href).pathname;
+    const name = decodeURIComponent(path.split("/").pop() || "");
+    return name || "scene.spz";
+  } catch {
+    return "scene.spz";
+  }
+}
+
+function looksLikeSplat(file) {
+  return SPLAT_NAME.test(file.name) || file.name === "" || !file.name.includes(".");
+}
+
+let pickedScene = null;
+let pickedSidecar = null;
+
+function describePicked() {
+  const copy = text();
+  const parts = [];
+  if (pickedScene) parts.push(copy.pickedScene(pickedScene.name || "scene"));
+  if (pickedSidecar) parts.push(copy.pickedJson(pickedSidecar.name || "sidecar.json"));
+  const el = $("picked");
+  if (!parts.length) {
+    delete el.dataset.custom;
+    el.textContent = copy.pickedEmpty;
+    return;
+  }
+  el.dataset.custom = "1";
+  el.textContent = parts.join(" · ");
+}
+
 async function onFiles(fileList) {
   const files = [...fileList];
-  const splat = files.find((file) => /\.(spz|ply|splat|sog)$/i.test(file.name));
+  const splat = files.find((file) => looksLikeSplat(file) && !/\.json$/i.test(file.name));
   const json = files.find((file) => /\.json$/i.test(file.name));
-  if (!splat) {
+  if (splat) pickedScene = splat;
+  if (json) pickedSidecar = json;
+  describePicked();
+  if (!pickedScene) {
     setStatus(text().needSplat);
     return;
   }
-  sidecar = json ? parseSidecar(await json.text()) : null;
-  const bytes = new Uint8Array(await splat.arrayBuffer());
+  sidecar = pickedSidecar ? parseSidecar(await pickedSidecar.text()) : null;
+  const bytes = new Uint8Array(await pickedScene.arrayBuffer());
   try {
-    await openScene({ bytes, fileName: splat.name });
+    await openScene({ bytes, fileName: pickedScene.name || "scene.spz" });
   } catch (error) {
     console.error(error);
     setStatus(`${text().failed} ${error?.message || ""}`.trim());
   }
+}
+
+async function loadFromUrls(sceneUrl, sidecarUrl) {
+  const sceneResponse = await fetch(sceneUrl);
+  if (!sceneResponse.ok) throw new Error(String(sceneResponse.status));
+  const bytes = new Uint8Array(await sceneResponse.arrayBuffer());
+  sidecar = null;
+  if (sidecarUrl) {
+    const sideResponse = await fetch(sidecarUrl);
+    if (!sideResponse.ok) throw new Error(String(sideResponse.status));
+    sidecar = parseSidecar(await sideResponse.text());
+  }
+  pickedScene = null;
+  pickedSidecar = null;
+  describePicked();
+  await openScene({ bytes, fileName: fileNameOf(sceneUrl) });
 }
 
 $("lang").addEventListener("click", () => {
@@ -522,9 +603,30 @@ $("scale").addEventListener("input", () => {
   state.placement.scale = Number($("scale").value);
   state.twoHandGrab = null;
 });
-$("file").addEventListener("change", (event) => {
-  onFiles(event.target.files);
-  event.target.value = "";
+function takeFiles(input) {
+  const files = [...input.files];
+  input.value = "";
+  return files;
+}
+$("pick-scene").addEventListener("click", () => $("file").click());
+$("pick-json").addEventListener("click", () => $("sidecar-file").click());
+$("file").addEventListener("change", (event) => onFiles(takeFiles(event.target)));
+$("sidecar-file").addEventListener("change", (event) => onFiles(takeFiles(event.target)));
+$("url-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const sceneUrl = $("scene-url").value.trim();
+  const sidecarUrl = $("sidecar-url").value.trim();
+  if (!sceneUrl) {
+    setStatus(text().needSplat);
+    return;
+  }
+  setStatus(text().loading);
+  try {
+    await loadFromUrls(sceneUrl, sidecarUrl);
+  } catch (error) {
+    console.error(error);
+    setStatus(`${text().urlFailed} ${error?.message || ""}`.trim());
+  }
 });
 window.addEventListener("dragover", (event) => event.preventDefault());
 window.addEventListener("drop", (event) => {
@@ -548,7 +650,13 @@ applyLanguage();
 refreshButtons();
 if (!navigator.xr) setStatus(text().noXr);
 
-loadDefault().catch((error) => {
+const params = new URLSearchParams(location.search);
+const sceneParam = params.get("scene");
+const sidecarParam = params.get("sidecar");
+(sceneParam
+  ? loadFromUrls(sceneParam, sidecarParam || "")
+  : loadDefault()
+).catch((error) => {
   console.error(error);
   setStatus(`${text().failed} ${error?.message || ""}`.trim());
 });

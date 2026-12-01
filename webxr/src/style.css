@@ -54,17 +54,17 @@ p { margin: 0.35rem 0; }
 
 .muted { color: #c9c0b0; font-size: 0.92rem; }
 
-button, select, .file {
+button, select, input[type="url"] {
   font: inherit;
   color: inherit;
 }
 
-button, .file {
+button {
   border: 1px solid rgba(244, 239, 228, 0.35);
   background: rgba(244, 239, 228, 0.08);
   border-radius: 999px;
   padding: 0.55rem 0.85rem;
-  min-height: 44px;
+  min-height: 48px;
 }
 
 button { cursor: pointer; }
@@ -78,13 +78,43 @@ button:disabled { opacity: 0.45; }
   margin: 8px 0;
 }
 
-.sliders label, .file {
+.sliders label, .url-form label {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.file input { max-width: 12rem; }
+/* The native file control stays out of the layout. Quest Browser's small
+   in-label picker is easy to miss and its accept filter hides .spz. */
+#file, #sidecar-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.url-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+
+.url-form label {
+  align-items: stretch;
+  flex-direction: column;
+  font-size: 0.92rem;
+}
+
+.url-form input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.45rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid rgba(244, 239, 228, 0.35);
+  background: rgba(0, 0, 0, 0.35);
+}
 
 input[type="range"] { width: 8rem; }
 

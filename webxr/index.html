@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hans">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#10141a" />
-  <title>Walk Into Memory · Quest</title>
+  <title>走进回忆 · Quest</title>
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
@@ -12,27 +12,39 @@
   <div id="hud">
     <header>
       <div>
-        <h1 id="title">Walk Into Memory</h1>
+        <h1 id="title">走进回忆</h1>
         <p id="subtitle" class="muted">Quest 3 · Spark</p>
       </div>
-      <button id="lang" type="button">中文</button>
+      <button id="lang" type="button">EN</button>
     </header>
-    <p id="status">Loading the synthetic courtyard…</p>
+    <p id="status">正在载入合成庭院…</p>
     <p id="gesture" class="muted"></p>
     <div class="row">
-      <button id="enter-ar" type="button">Enter mixed reality</button>
-      <button id="enter-vr" type="button">Enter full immersion</button>
-      <button id="exit-xr" type="button" hidden>Exit</button>
+      <button id="enter-ar" type="button">进入混合现实</button>
+      <button id="enter-vr" type="button">进入全沉浸</button>
+      <button id="exit-xr" type="button" hidden>退出</button>
     </div>
     <div class="row">
-      <button id="toggle-scene" type="button">Hide scene</button>
-      <button id="toggle-edit" type="button">Edit placement</button>
-      <button id="toggle-wind" type="button">Start wind</button>
+      <button id="toggle-scene" type="button">隐藏场景</button>
+      <button id="toggle-edit" type="button">编辑摆放</button>
+      <button id="toggle-wind" type="button">起风</button>
     </div>
-    <label class="file">
-      <span id="file-label">Open .spz / .ply / .splat</span>
-      <input id="file" type="file" accept=".spz,.ply,.splat,.sog,.json,application/json" multiple />
-    </label>
+    <div class="row">
+      <button id="pick-scene" type="button">选择场景文件</button>
+      <button id="pick-json" type="button">选择附带 JSON</button>
+    </div>
+    <p id="picked" class="muted">还没有选择文件。也可以把文件拖到页面上。</p>
+    <input id="file" type="file">
+    <input id="sidecar-file" type="file">
+    <form id="url-form" class="url-form">
+      <label id="scene-url-label"><span id="scene-url-caption">场景网址</span>
+        <input id="scene-url" type="url" inputmode="url" placeholder="https://…/scene.spz" autocomplete="off" spellcheck="false">
+      </label>
+      <label id="sidecar-url-label"><span id="sidecar-url-caption">JSON 网址（可选）</span>
+        <input id="sidecar-url" type="url" inputmode="url" placeholder="https://…/scene.json" autocomplete="off" spellcheck="false">
+      </label>
+      <button id="load-url" type="submit">从网址打开</button>
+    </form>
     <div class="sliders">
       <label><span id="style-label">Reveal</span>
         <select id="style">

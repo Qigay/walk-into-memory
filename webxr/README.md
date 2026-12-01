@@ -49,7 +49,7 @@ WebXR 需要安全上下文。头显访问不到电脑的 `localhost`，所以�
 
 ### 场景
 
-第一次打开载入合成庭院：地面、墙、树、灌木和一个“人”。也可以把自己的 `.spz`、`.ply`、`.splat`（Spark 也能读 `.sog`）和同名 `.json` 一起选上或拖进来。
+第一次打开载入合成庭院：地面、墙、树、灌木和一个“人”。界面默认简体中文。换场景时点「选择场景文件」和「选择附带 JSON」（文件窗口列出全部文件，不按扩展名隐藏 .spz），或把文件拖进来。Quest 的系统文件窗口打不开时，用「从网址打开」，或在地址后加 `?scene=` 和 `?sidecar=`。
 
 有附带 JSON 时：
 
@@ -121,7 +121,7 @@ A pinch while looking at your palm is the Quest system gesture (it opens the men
 
 ### Scenes
 
-The first load is a synthetic courtyard: floor, wall, tree, bush and a "person". You can also select or drop your own `.spz`, `.ply` or `.splat` (Spark can also read `.sog`) plus the `.json` beside it.
+The first load is a synthetic courtyard: floor, wall, tree, bush and a "person". The interface defaults to Simplified Chinese. Choose scene file and Choose sidecar JSON list every file, so `.spz` is not hidden by an extension filter. You can also drop files, or use Open from URL / `?scene=` and `?sidecar=` when the Quest system file window does not open.
 
 With a sidecar:
 
