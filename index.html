@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#10141a" />
+  <title>走进回忆 · Quest</title>
+  <script type="module" crossorigin src="/walk-into-memory/assets/index-B__H0G1V.js"></script>
+  <link rel="stylesheet" crossorigin href="/walk-into-memory/assets/index-CVqOGvpX.css">
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="hud">
+    <header>
+      <div>
+        <h1 id="title">走进回忆</h1>
+        <p id="subtitle" class="muted">Quest 3 · Spark</p>
+      </div>
+      <button id="lang" type="button">EN</button>
+    </header>
+    <p id="status">正在载入合成庭院…</p>
+    <p id="gesture" class="muted"></p>
+    <div class="row">
+      <button id="enter-ar" type="button">进入混合现实</button>
+      <button id="enter-vr" type="button">进入全沉浸</button>
+      <button id="exit-xr" type="button" hidden>退出</button>
+    </div>
+    <div class="row">
+      <button id="toggle-scene" type="button">隐藏场景</button>
+      <button id="toggle-edit" type="button">编辑摆放</button>
+      <button id="toggle-wind" type="button">起风</button>
+    </div>
+    <div class="row">
+      <button id="pick-scene" type="button">选择场景文件</button>
+      <button id="pick-json" type="button">选择附带 JSON</button>
+    </div>
+    <p id="picked" class="muted">还没有选择文件。也可以把文件拖到页面上。</p>
+    <input id="file" type="file">
+    <input id="sidecar-file" type="file">
+    <form id="url-form" class="url-form">
+      <label id="scene-url-label"><span id="scene-url-caption">场景网址</span>
+        <input id="scene-url" type="url" inputmode="url" placeholder="https://…/scene.spz" autocomplete="off" spellcheck="false">
+      </label>
+      <label id="sidecar-url-label"><span id="sidecar-url-caption">JSON 网址（可选）</span>
+        <input id="sidecar-url" type="url" inputmode="url" placeholder="https://…/scene.json" autocomplete="off" spellcheck="false">
+      </label>
+      <button id="load-url" type="submit">从网址打开</button>
+    </form>
+    <div class="sliders">
+      <label><span id="style-label">Reveal</span>
+        <select id="style">
+          <option value="1">Spread</option>
+          <option value="2">Magic</option>
+          <option value="3">Unroll</option>
+          <option value="4">Twister</option>
+        </select>
+      </label>
+      <label><span id="duration-label">Seconds</span>
+        <input id="duration" type="range" min="1.5" max="4" step="0.1" value="3" />
+      </label>
+      <label><span id="scale-label">Scale</span>
+        <input id="scale" type="range" min="0.1" max="4" step="0.01" value="1" />
+      </label>
+    </div>
+    <details>
+      <summary id="help-summary">Gestures and how to open this on Quest</summary>
+      <div id="help"></div>
+    </details>
+    <p id="credit" class="muted"></p>
+  </div>
+</body>
+</html>
