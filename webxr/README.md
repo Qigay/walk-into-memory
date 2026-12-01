@@ -14,12 +14,7 @@ Pages 打开后，Quest Browser 直接打开（HTTPS，不用本地服务器）�
 
 **https://qigay.github.io/walk-into-memory/**
 
-路径必须包含 `/walk-into-memory/`。GitHub Actions（`.github/workflows/webxr-pages.yml`）会在 `main` 和当前 WebXR 分支上重新构建并发布。
-
-仓库设置里还没有打开 Pages，所以这个地址目前是 404。打开方式（二选一）：
-
-1. **GitHub Actions（以后会自动更新）**：Settings → Pages → Build and deployment → Source 选 **GitHub Actions**。然后重跑 [Deploy Quest WebXR](https://github.com/Qigay/walk-into-memory/actions/workflows/webxr-pages.yml)。工作流里的 `GITHUB_TOKEN` 不能自己创建 Pages 站点。
-2. **马上用已经建好的站点**：Settings → Pages → Source 选 **Deploy from a branch**，分支 `gh-pages`，文件夹 `/ (root)`。`gh-pages` 上已经是带 `/walk-into-memory/` 前缀的正式构建。
+路径必须包含 `/walk-into-memory/`。Pages 的来源是分支 `gh-pages`、文件夹 `/ (root)`。`.github/workflows/webxr-pages.yml` 会在 `main` 和当前 WebXR 分支上重新构建，并把 `webxr/dist` 推到 `gh-pages`。
 
 本地开发：
 
@@ -86,12 +81,7 @@ After Pages is enabled, open this in the Quest Browser (HTTPS, no local server):
 
 **https://qigay.github.io/walk-into-memory/**
 
-The path must include `/walk-into-memory/`. GitHub Actions (`.github/workflows/webxr-pages.yml`) rebuilds and republishes from `main` and from the WebXR branch.
-
-Pages is not enabled on the repository yet, so that URL 404s. Turn it on one of these ways:
-
-1. **GitHub Actions (republishes later pushes):** Settings → Pages → Build and deployment → Source: **GitHub Actions**. Then re-run [Deploy Quest WebXR](https://github.com/Qigay/walk-into-memory/actions/workflows/webxr-pages.yml). The workflow `GITHUB_TOKEN` is not allowed to create the Pages site itself.
-2. **Serve the build that is already pushed:** Settings → Pages → Source: **Deploy from a branch**, branch `gh-pages`, folder `/ (root)`. That branch is the production build with the `/walk-into-memory/` prefix.
+The path must include `/walk-into-memory/`. Pages is served from the `gh-pages` branch, folder `/ (root)`. `.github/workflows/webxr-pages.yml` rebuilds on `main` and on the WebXR branch, then pushes `webxr/dist` to `gh-pages`.
 
 Local development:
 
