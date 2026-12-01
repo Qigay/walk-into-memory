@@ -29,6 +29,9 @@ jobs:
           cache-dependency-path: webxr/package-lock.json
       - id: pages
         uses: actions/configure-pages@v5
+        with:
+          # Creates the Pages site (GitHub Actions source) when it does not exist yet.
+          enablement: true
       - name: Build
         working-directory: webxr
         env:
