@@ -10,13 +10,21 @@ Walk Into Memory 的 Quest 浏览器客户端。高斯渲染使用 [Spark](https
 
 ### 运行
 
+Quest Browser 直接打开已发布的页面（HTTPS，不用本地服务器）：
+
+**https://qigay.github.io/walk-into-memory/**
+
+路径必须包含 `/walk-into-memory/`。GitHub Actions（`.github/workflows/webxr-pages.yml`）会在 `main` 和当前 WebXR 分支上重新发布。
+
+本地开发：
+
 ```sh
 cd webxr
 npm install
 npm test                 # 手势状态机、附带 JSON、合成场景
 npm run dev              # 电脑预览，http://localhost:5173
-npm run dev:https        # Quest 要用这个
-npm run build            # 输出 dist/，放到任意 HTTPS 静态服务器
+npm run dev:https        # 局域网自签 HTTPS
+npm run build            # 输出 dist/。Pages 构建会设置 VITE_BASE=/walk-into-memory/
 ```
 
 `npm run sample` 会重写 `public/samples/synthetic-courtyard.spz` 和旁边的 JSON（没有照片，种子固定）。
@@ -69,13 +77,21 @@ WebXR 需要安全上下文。头显访问不到电脑的 `localhost`，所以�
 
 ### Run
 
+Open the published page in the Quest Browser (HTTPS, no local server):
+
+**https://qigay.github.io/walk-into-memory/**
+
+The path must include `/walk-into-memory/`. GitHub Actions (`.github/workflows/webxr-pages.yml`) republishes from `main` and from the WebXR branch.
+
+Local development:
+
 ```sh
 cd webxr
 npm install
 npm test                 # gesture state machine, sidecar, synthetic scene
 npm run dev              # desktop preview, http://localhost:5173
-npm run dev:https        # use this for a Quest
-npm run build            # writes dist/ for any HTTPS static host
+npm run dev:https        # LAN self-signed HTTPS
+npm run build            # writes dist/. The Pages build sets VITE_BASE=/walk-into-memory/
 ```
 
 `npm run sample` rewrites `public/samples/synthetic-courtyard.spz` and its JSON (no photo, fixed seed).

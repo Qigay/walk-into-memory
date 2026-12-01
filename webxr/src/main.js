@@ -456,10 +456,18 @@ async function openScene(source) {
   refreshButtons();
 }
 
+function publicAsset(path) {
+  const base = import.meta.env.BASE_URL || "/";
+  return `${base}${String(path).replace(/^\//, "")}`;
+}
+
 async function loadDefault() {
-  const response = await fetch("/samples/synthetic-courtyard.json");
+  const response = await fetch(publicAsset("samples/synthetic-courtyard.json"));
   sidecar = parseSidecar(await response.text());
-  await openScene({ url: "/samples/synthetic-courtyard.spz", fileName: "synthetic-courtyard.spz" });
+  await openScene({
+    url: publicAsset("samples/synthetic-courtyard.spz"),
+    fileName: "synthetic-courtyard.spz",
+  });
 }
 
 async function onFiles(fileList) {
